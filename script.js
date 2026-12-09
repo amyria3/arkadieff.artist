@@ -81,15 +81,46 @@ function handleArtistScrollIn() { //works
   console.log("greySkyBackgroundImgTop: " + greySkyBackgroundImgTop);
 }
 
-function handleArtistBackground() {
-  // console.log("Yes")
-  const ratio = returnRatioAfterRender();
-  const scrolledVertically = artistContent.scrollTop;
-  const greySkyBackgroundTop = `${-scrolledVertically / ratio}px`;
-  greySkyBackground.style.top = greySkyBackgroundTop;
-  // console.log("scrolledVertically (#artist-content) : " + scrolledVertically);
-  // console.log("greySkyBackgroundTop: " + greySkyBackgroundTop);
+// Bild so groß machen, dass es den Rahmen immer füllt und noch Platz zum Mitscrollen hat
+const greySkyFrame = document.getElementById('grey-sky-background-frame');
+const parallaxRoom = 1.3; // Bild mindestens 30 % höher als der sichtbare Rahmen
+
+function layoutGreySky() {
+  const img = greySkyBackgroundImg;
+  if (!img.naturalWidth) return;
+  const frameW = window.innerWidth;
+  const frameH = greySkyFrame.clientHeight;
+  const aspect = img.naturalHeight / img.naturalWidth;
+  const minH = frameH * parallaxRoom;
+  if (frameW * aspect < minH) {
+    const w = minH / aspect;
+    img.style.width = `${w}px`;
+    img.style.height = `${minH}px`;
+    img.style.left = `${(frameW - w) / 2}px`;
+  } else {
+    img.style.width = '';
+    img.style.height = '';
+    img.style.left = '';
+  }
+  handleArtistBackground();
 }
+
+// Hintergrund wandert genau so weit, dass sein Ende mit dem Ende der Inhalte zusammenfällt
+function handleArtistBackground() {
+  const scrollRange = artistContent.scrollHeight - artistContent.clientHeight;
+  const bgRange = greySkyBackgroundImg.offsetHeight - greySkyFrame.clientHeight;
+  if (scrollRange <= 0 || bgRange <= 0) {
+    greySkyBackground.style.top = '0px';
+    return;
+  }
+  const progress = Math.min(1, Math.max(0, artistContent.scrollTop / scrollRange));
+  greySkyBackground.style.top = `${-progress * bgRange}px`;
+}
+
+greySkyBackgroundImg.loading = 'eager';
+if (greySkyBackgroundImg.complete) layoutGreySky();
+greySkyBackgroundImg.addEventListener('load', layoutGreySky);
+window.addEventListener('resize', layoutGreySky);
 
 // Summarize Functions
 function handleScroll() {

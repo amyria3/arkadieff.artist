@@ -451,6 +451,10 @@ h1 {
 .discipline h3 {
   font-size: 3rem;
   line-height: 3rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
 }
 
 .discipline p,
